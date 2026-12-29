@@ -1,17 +1,73 @@
-<<<<<<< HEAD
-# React + Vite
+# TeamSync – Employee Management System
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+**TeamSync** is a modern employee management and team collaboration platform designed to simplify organizational workflows. It provides a centralized interface for managing employees, departments, tasks, and administrative operations.
 
-Currently, two official plugins are available:
+The application aims to improve team productivity, streamline employee management, and make organizational processes more efficient.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## 🚀 Features
 
-## Expanding the ESLint configuration
+- **Authentication & Authorization** – Secure login, registration, and role-based access.
+- **Admin Dashboard** – Centralized dashboard for managing organizational activities.
+- **Employee Management** – Manage employee information and records.
+- **Department Management** – Create, view, and manage organizational departments.
+- **Task Management** – Organize, assign, and track tasks.
+- **Role-Based Access Control** – Separate access and functionality for Admin and Employee roles.
+- **Responsive UI** – Interface designed for different screen sizes.
+- **API Integration** – Communicates with the backend through REST APIs.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
-=======
-# team-sync-Frontend
-This is the frontend part of the project TeamSync.
->>>>>>> 9e6604b63ad6a6efa4798da0adac5fe744c8ee90
+## 🛠️ Tech Stack
+
+| Technology | Purpose |
+|---|---|
+| React.js | Frontend library |
+| JavaScript (ES6+) | Application logic |
+| Tailwind CSS | Styling |
+| Vite | Development and build tool |
+| React Router | Client-side routing |
+| Redux Toolkit | State management |
+| Axios | API communication |
+| TanStack Query | Server-state management |
+
+## 📦 Available Scripts
+
+| Command | Description |
+|---|---|
+| `npm run dev` | Starts the development server |
+| `npm run build` | Creates a production build |
+| `npm run preview` | Previews the production build |
+
+## 🔗 Backend Integration
+
+TeamSync Frontend communicates with a separate backend service through REST APIs.
+
+The backend handles:
+- Authentication and authorization
+- Employee records
+- Department operations
+- Task management
+- Database operations
+
+## 🖥️ Application Modules
+
+- Admin Panel
+- Employee Panel
+- Dashboard
+- Employee Management
+- Department Management
+- Task Management
+- Authentication
+
+## 🚧 Project Status
+
+**Status:** Under Active Development
+
+New features, UI improvements, API integrations, and optimizations are being implemented.
+
+## 👨‍💻 Developer
+
+**Aviek Roy**
+
+- GitHub: [@Aviek2004](https://github.com/Aviek2004)
+- LinkedIn: [Aviek Roy](https://www.linkedin.com/in/aviek-roy-76b729356/)
+
+**Built with ❤️ using React.js**
