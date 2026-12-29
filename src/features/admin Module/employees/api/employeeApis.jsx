@@ -7,7 +7,7 @@ export let getAllEmployees = async ({
   status = "active",
   department = "",
   search = "",
-}) => {
+} = {}) => {
   try {
     let res = await axiosInstance.get(
       `/employee?page=${page}&limit=${limit}&search=${search}&role=${role}&department=${department}&status=${status}`,
@@ -37,5 +37,3 @@ export let updateEmployee = async (empId, data) => {
     console.log("Error in update employee api", error);
   }
 };
-
-getAllEmployees();

@@ -27,4 +27,8 @@ export let adminRoutes = [
     path: "/home/all-departments",
     element: <AllDepartment />,
   },
+  {
+    path: "/home/document",
+    element: <Document />,
+  },
 ];
