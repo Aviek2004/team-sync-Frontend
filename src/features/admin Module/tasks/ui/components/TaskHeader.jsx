@@ -35,6 +35,7 @@ const TaskHeader = ({ isAdmin, view, onViewChange, onCreate }) => {
             <button
               key={item.value}
               type="button"
+              aria-pressed={view === item.value}
               onClick={() => onViewChange(item.value)}
               className={`flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition ${
                 view === item.value

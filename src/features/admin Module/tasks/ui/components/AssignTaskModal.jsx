@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { Search, UserPlus } from "lucide-react";
-import TaskModal from "./TaskModal";
+import Modal from "../../../../../shared/ui/Modal";
 import { AssigneeAvatar } from "./TaskBadges";
 import { inputClass } from "../../constants/taskConstants";
-import { getAssignee, getErrorMessage } from "../../utils/taskHelpers";
+import { getAssignee } from "../../utils/taskHelpers";
+import { getErrorMessage } from "../../../../../shared/utils/errors";
 
 const AssignTaskModal = ({ task, employees, assignTask, onClose, onAssigned }) => {
   let currentAssignee = getAssignee(task, employees);
@@ -25,7 +26,7 @@ const AssignTaskModal = ({ task, employees, assignTask, onClose, onAssigned }) =
   };
 
   return (
-    <TaskModal
+    <Modal
       title="Reassign Task"
       subtitle={task.title}
       icon={<UserPlus size={24} />}
@@ -47,6 +48,7 @@ const AssignTaskModal = ({ task, employees, assignTask, onClose, onAssigned }) =
           />
           <input
             type="search"
+            aria-label="Search employees"
             placeholder="Search employees..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -120,7 +122,7 @@ const AssignTaskModal = ({ task, employees, assignTask, onClose, onAssigned }) =
           </button>
         </div>
       </div>
-    </TaskModal>
+    </Modal>
   );
 };
 

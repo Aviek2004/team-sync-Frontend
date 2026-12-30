@@ -1,10 +1,25 @@
-import AllDepartment from "../../features/admin Module/departments/ui/pages/AllDepartment";
-import Department from "../../features/admin Module/departments/ui/pages/Department";
-import Document from "../../features/admin module/documents/ui/pages/Document";
-import AddEmployeeHeader from "../../features/admin module/employees/ui/components/addEmployee/AddEmployeeHeader";
-import AddEmployee from "../../features/admin module/employees/ui/pages/AddEmployee";
-import Employee from "../../features/admin module/employees/ui/pages/Employee";
-import Task from "../../features/admin module/tasks/ui/pages/Task";
+import { lazy } from "react";
+
+const AllDepartment = lazy(
+  () => import("../../features/admin Module/departments/ui/pages/AllDepartment"),
+);
+const Department = lazy(
+  () => import("../../features/admin Module/departments/ui/pages/Department"),
+);
+const Document = lazy(
+  () => import("../../features/admin Module/documents/ui/pages/Document"),
+);
+const AddEmployee = lazy(
+  () => import("../../features/admin Module/employees/ui/pages/AddEmployee"),
+);
+const Employee = lazy(
+  () => import("../../features/admin Module/employees/ui/pages/Employee"),
+);
+const Task = lazy(() => import("../../features/admin Module/tasks/ui/pages/Task"));
+
+const TeamAttendance = lazy(
+  () => import("../../features/admin Module/attendance/ui/pages/TeamAttendance"),
+);
 
 export let adminRoutes = [
   {
@@ -30,5 +45,9 @@ export let adminRoutes = [
   {
     path: "/home/document",
     element: <Document />,
+  },
+  {
+    path: "/home/team-attendance",
+    element: <TeamAttendance />,
   },
 ];

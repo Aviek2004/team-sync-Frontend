@@ -1,4 +1,5 @@
 import { axiosInstance } from "../../../../config/axiosInstance";
+import { escapeRegex } from "../../../../shared/utils/format";
 
 // drop empty filters so the backend doesn't receive `status=` etc.
 const cleanParams = (params) =>
@@ -17,7 +18,14 @@ export const getAllTasksApi = async ({
   assignedTo = "",
 } = {}) => {
   let res = await axiosInstance.get("/tasks", {
-    params: cleanParams({ page, limit, search, status, priority, assignedTo }),
+    params: cleanParams({
+      page,
+      limit,
+      search: escapeRegex(search.trim()),
+      status,
+      priority,
+      assignedTo,
+    }),
   });
   return res.data.data;
 };

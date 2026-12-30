@@ -1,11 +1,11 @@
 import {
   Building,
-  ChartArea,
   File,
   LayoutDashboard,
   List,
-  PersonStanding,
-  Presentation,
+  MessageCircle,
+  CalendarCheck,
+  Users,
   Settings,
   UserPen,
 } from "lucide-react";
@@ -18,18 +18,23 @@ export let employeeNavigation = [
   },
   {
     path: "/home/myTask",
-    title: "My-Task",
+    title: "My Tasks",
     icon: <List />,
   },
   {
     path: "/home/chat",
     title: "Chats",
-    icon: <ChartArea />,
+    icon: <MessageCircle />,
   },
   {
     path: "/home/attendance",
     title: "Attendance",
-    icon: <Presentation />,
+    icon: <CalendarCheck />,
+  },
+  {
+    path: "/home/my-documents",
+    title: "Documents",
+    icon: <File />,
   },
   {
     path: "/home/profile",
@@ -51,23 +56,31 @@ export let adminNavigation = [
   },
   {
     path: "/home/task",
-    title: "Task",
+    title: "Tasks",
     icon: <List />,
   },
   {
     path: "/home/chat",
     title: "Chats",
-    icon: <ChartArea />,
+    icon: <MessageCircle />,
   },
   {
     path: "/home/department",
+    // other pages that belong to this item
+    relatedPaths: ["/home/all-departments"],
     title: "Departments",
     icon: <Building />,
   },
   {
     path: "/home/employee",
-    title: "Employee",
-    icon: <PersonStanding />,
+    relatedPaths: ["/home/add-employee"],
+    title: "Employees",
+    icon: <Users />,
+  },
+  {
+    path: "/home/team-attendance",
+    title: "Attendance",
+    icon: <CalendarCheck />,
   },
   {
     path: "/home/document",

@@ -5,107 +5,107 @@
 ========================= */
 
 :root {
+  color-scheme: dark;
 
-   --bg-main: #09070f;
+  /* COLORS */
+  --primary: #16121f;
+  --secondary: #1d1b20;
+  --tertiary: #c9a74d;
+  --accent: #a855f7;
+  --accent-hover: #9333ea;
+
+  --success: #22c55e;
+  --warning: #eab308;
+  --danger: #ef4444;
+
+  /* BACKGROUNDS */
+  --bg-main: #09070f;
   --bg-sidebar: #15121d;
+  --bg-surface: #15121d;
   --bg-card: #1c1826;
   --bg-input: #09070f;
+  --bg-hover: #262033;
+  --hover-bg: rgba(168, 85, 247, 0.12);
 
+  /* TEXT */
   --text-primary: #f8fafc;
   --text-secondary: #a1a1aa;
   --text-muted: #71717a;
 
+  /* BORDER */
   --border-color: rgba(255, 255, 255, 0.12);
 
-  --accent: #a855f7;
-  --accent-hover: #9333ea;
+  /* SHADOW */
+  --shadow-md: 0 8px 20px rgba(0, 0, 0, 0.3);
 
-  --hover-bg: rgba(168, 85, 247, 0.12);
-    /* COLORS */
-    --primary: #16121f;
-    --secondary: #1D1B20;
-    --tertiary: #C9A74D;
-  
-    --success: #22c55e;
-    --warning: #eab308;
-    --danger: #ef4444;
-  
-    /* BACKGROUNDS */
-    --bg-main: #141218;
-    --bg-surface: #0F0D13;
-    --bg-card: #1e293b;
-    --bg-hover: #2b3548;
-  
-    /* TEXT */
-    --text-primary: #f8fafc;
-    --text-secondary: #cbd5e1;
-    --text-muted: #94a3b8;
-  
-    /* BORDER */
-    --border-color: #2d3748;
-  
-    /* SHADOW */
-    --shadow-md: 0 8px 20px rgba(0, 0, 0, 0.3);
-  
-    /* RADIUS */
-    --radius-md: 10px;
-  }
-  
-  /* =========================
-     LIGHT THEME
-  ========================= */
-  
-  .light {
+  /* RADIUS */
+  --radius-md: 10px;
+}
 
+/* =========================
+   LIGHT THEME
+========================= */
 
-   --bg-main: #f8fafc;
+.light {
+  color-scheme: light;
+
+  /* COLORS */
+  --primary: #6063ee;
+  --secondary: #475569;
+  --tertiary: #c2410c;
+  --accent: #7c3aed;
+  --accent-hover: #6d28d9;
+
+  --success: #16a34a;
+  --warning: #ca8a04;
+  --danger: #dc2626;
+
+  /* BACKGROUNDS */
+  --bg-main: #f8fafc;
   --bg-sidebar: #ffffff;
+  --bg-surface: #ffffff;
   --bg-card: #ffffff;
   --bg-input: #ffffff;
+  --bg-hover: #e9e7f3;
+  --hover-bg: #f3e8ff;
 
+  /* TEXT */
   --text-primary: #181525;
   --text-secondary: #52525b;
   --text-muted: #71717a;
 
-  --border-color: #e4e4e7;
+  /* BORDER */
+  --border-color: #d4d4d8;
 
-  --accent: #7c3aed;
-  --accent-hover: #6d28d9;
+  /* SHADOW */
+  --shadow-md: 0 8px 20px rgba(0, 0, 0, 0.08);
+}
 
-  --hover-bg: #f3e8ff;
-    /* COLORS */
-    --primary: #6063EE;
-    --secondary: #475569;
-    --tertiary: #c2410c;
-  
-    --success: #16a34a;
-    --warning: #ca8a04;
-    --danger: #dc2626;
-  
-    /* BACKGROUNDS */
-    --bg-main: #f8fafc;
-    --bg-surface: #ffffff;
-    --bg-card: #e2e8f0;
-    --bg-hover: #dbe4f0;
-  
-    /* TEXT */
-    --textPrimary: #0f172a;
-    --textSecondary: #334155;
-    --textSuted: #64748b;
-  
-    /* BORDER */
-    --border-color: #cbd5e1;
-  
-    /* SHADOW */
-    --shadow-md: 0 8px 20px rgba(0, 0, 0, 0.08);
+/* =========================
+   GLOBAL STYLES
+========================= */
+
+body {
+  background: var(--bg-main);
+  color: var(--text-primary);
+  transition: background-color 0.2s ease, color 0.3s ease;
+}
+
+button:not(:disabled),
+select:not(:disabled) {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
   }
-  
-  /* =========================
-     GLOBAL STYLES
-  ========================= */
-  
-  body {
-    background: var(--bg-main);
-    color: var(--text-primary);
-    transition: background-color 0.2s ease, color 0.3s ease;
-  }
+}

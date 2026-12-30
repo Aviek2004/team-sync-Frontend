@@ -1,39 +1,38 @@
 import { axiosInstance } from "../../../../config/axiosInstance";
+import { escapeRegex } from "../../../../shared/utils/format";
 
 export let getAllEmployees = async ({
   page = 1,
   limit = 20,
   role = "",
-  status = "active",
+  status = "",
   department = "",
   search = "",
 } = {}) => {
-  try {
-    let res = await axiosInstance.get(
-      `/employee?page=${page}&limit=${limit}&search=${search}&role=${role}&department=${department}&status=${status}`,
-    );
-    return res.data.data;
-  } catch (error) {
-    console.log("error in all employee api", error);
-  }
+  let res = await axiosInstance.get("/employee", {
+    params: {
+      page,
+      limit,
+      role,
+      status,
+      department,
+      search: escapeRegex(search.trim()),
+    },
+  });
+  return res.data.data;
 };
 
 export let createEmployee = async (data) => {
-  try {
-    let res = await axiosInstance.post("/employee/create", data);
-    console.log(res);
-    return res.data.data;
-  } catch (error) {
-    console.log("error in create emp api", error);
-  }
+  let res = await axiosInstance.post("/employee/create", data);
+  return res.data.data;
 };
 
-export let updateEmployee = async (empId, data) => {
-  try {
-    let res = await axiosInstance.patch(`/employee/update/${empId}`, data);
-    console.log(res);
-    return res;
-  } catch (error) {
-    console.log("Error in update employee api", error);
-  }
+export let updateEmployee = async ({ empId, data }) => {
+  let res = await axiosInstance.patch(`/employee/update/${empId}`, data);
+  return res.data.data;
+};
+
+export let deleteEmployee = async (empId) => {
+  let res = await axiosInstance.delete(`/employee/delete/${empId}`);
+  return res.data;
 };

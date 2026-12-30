@@ -1,74 +1,48 @@
-// ========================================
-// UPDATED AddEmployee.jsx
-// WITH REACT HOOK FORM
-// ========================================
-
-import { useForm } from "react-hook-form";
-
-import AddEmployeeHeader from "../components/addEmployee/AddEmployeeHeader";
-import EmploymentDetailsForm from "../components/addEmployee/EmploymentDetailsForm";
-import FormActions from "../components/addEmployee/FormActions";
-import PersonalInfoForm from "../components/addEmployee/PersonalInfoForm";
-import { createEmployee } from "../../api/employeeApis";
+import { useNavigate } from "react-router";
+import EmployeeForm from "../components/EmployeeForm";
+import { useEmployeeMutations } from "../../hooks/useEmployees";
+import { useToast } from "../../../../../shared/hooks/useToast";
 
 const AddEmployee = () => {
-  // REACT HOOK FORM
-  const {
-    register,
-    handleSubmit,
-    watch,
-    setValue,
-    reset,
-    formState: { errors },
-  } = useForm({
-    defaultValues: {
-      name: "",
-      email: "",
-      bio: "",
-      department: "",
-      role: "",
-      joiningDate: "",
-      status: "active",
-      avatar: "",
-      password: "12345678",
-    },
-  });
+  let navigate = useNavigate();
+  let notify = useToast();
+  let { addEmployee } = useEmployeeMutations();
 
-  // SUBMIT
-  const onSubmit = async (data) => {
-    // console.log("FORM DATA =>", data);
-    try {
-      let res = await createEmployee(data);
-      console.log(res, "in ui");
-      alert("employee created");
-      reset();
-    } catch (error) {
-      console.log("error in api", error);
-    }
+  const handleSubmit = (data) => {
+    addEmployee.mutate(data, {
+      onSuccess: (employee) => {
+        notify("success", `${employee.name} was added`);
+        navigate("/home/employee");
+      },
+    });
   };
 
   return (
-    <div className="min-h-screen bg-[var(--bg-main)] p-8">
-      <div className="mx-auto">
-        {/* HEADER */}
-        <AddEmployeeHeader />
+    <div className="min-h-full bg-[var(--bg-main)] p-4 sm:p-6 lg:p-8">
+      <div className="mx-auto max-w-4xl space-y-7">
+        <div>
+          <div className="mb-2 flex items-center gap-2 text-sm text-[var(--text-muted)]">
+            <span>Employees</span>
+            <span>/</span>
+            <span className="text-[var(--accent)]">Add Employee</span>
+          </div>
+          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+            Add Employee
+          </h1>
+          <p className="mt-2 text-sm text-[var(--text-secondary)]">
+            Create an account and set what the new team member can access.
+          </p>
+        </div>
 
-        {/* FORM */}
-        <form onSubmit={handleSubmit(onSubmit)}>
-          {/* PERSONAL INFO */}
-          <PersonalInfoForm
-            register={register}
-            errors={errors}
-            setValue={setValue}
-            watch={watch}
+        <section className="rounded-2xl border border-[var(--border-color)] bg-[var(--bg-surface)]">
+          <EmployeeForm
+            mutation={addEmployee}
+            submitLabel="Create Employee"
+            pendingLabel="Creating..."
+            onSubmit={handleSubmit}
+            onCancel={() => navigate("/home/employee")}
           />
-
-          {/* EMPLOYMENT DETAILS */}
-          <EmploymentDetailsForm register={register} errors={errors} />
-
-          {/* ACTIONS */}
-          <FormActions />
-        </form>
+        </section>
       </div>
     </div>
   );

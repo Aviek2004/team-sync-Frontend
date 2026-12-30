@@ -1,6 +1,8 @@
-import Chat from "../../features/chats/ui/pages/Chat";
+import { lazy } from "react";
 import Home from "../../features/dashboard/ui/pages/Home";
-import Setting from "../../features/settings/ui/pages/Setting";
+
+const Chat = lazy(() => import("../../features/chats/ui/pages/Chat"));
+const Setting = lazy(() => import("../../features/settings/ui/pages/Setting"));
 
 export let commonRoutes = [
   {

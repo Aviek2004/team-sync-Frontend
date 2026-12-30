@@ -1,10 +1,17 @@
 import React, { useState } from "react";
+import { Link } from "react-router";
 import { User, Mail, Lock, Sparkles, ShieldCheck } from "lucide-react";
-import { useAuth } from "../../hooks/useAuth";
+import { emailRules, useAuth } from "../../hooks/useAuth";
 
 const Register = () => {
-  let { register, handleSubmit, onRegisterSubmit, errors, navigate } =
-    useAuth();
+  let {
+    register,
+    handleSubmit,
+    onRegisterSubmit,
+    errors,
+    isSubmitting,
+    serverError,
+  } = useAuth();
 
   const [password, setPassword] = useState("");
 
@@ -55,7 +62,7 @@ const Register = () => {
           {/* Background Image */}
           <img
             src="https://images.unsplash.com/photo-1677442136019-21780ecad995?q=80&w=2070&auto=format&fit=crop"
-            alt="ai-bg"
+            alt=""
             className="absolute inset-0 h-full w-full object-cover opacity-60"
           />
 
@@ -78,7 +85,7 @@ const Register = () => {
 
               <div>
                 <h2 className="text-4xl font-bold leading-tight max-w-lg">
-                  Accelerate your team's intelligence.
+                  Accelerate your team&apos;s intelligence.
                 </h2>
 
                 <p className="mt-4 text-base text-gray-300 leading-relaxed max-w-md">
@@ -120,12 +127,16 @@ const Register = () => {
             </div>
 
             <form
+              noValidate
               onSubmit={handleSubmit(onRegisterSubmit)}
               className="space-y-4"
             >
               {/* Full Name */}
               <div>
-                <label className="block mb-2 text-sm font-medium text-gray-300">
+                <label
+                  htmlFor="register-fullname"
+                  className="block mb-2 text-sm font-medium text-gray-300"
+                >
                   Full Name
                 </label>
 
@@ -133,11 +144,15 @@ const Register = () => {
                   <User className="text-gray-500" size={18} />
 
                   <input
+                    id="register-fullname"
                     type="text"
+                    autoComplete="name"
                     placeholder="Enter your full name"
                     className="bg-transparent w-full h-full outline-none px-3 text-sm text-white placeholder:text-gray-500"
                     {...register("fullname", {
                       required: "Full name is required",
+                      validate: (value) =>
+                        value.trim().length > 0 || "Full name is required",
                     })}
                   />
                 </div>
@@ -151,7 +166,10 @@ const Register = () => {
 
               {/* Email */}
               <div>
-                <label className="block mb-2 text-sm font-medium text-gray-300">
+                <label
+                  htmlFor="register-email"
+                  className="block mb-2 text-sm font-medium text-gray-300"
+                >
                   Email Address
                 </label>
 
@@ -159,12 +177,12 @@ const Register = () => {
                   <Mail className="text-gray-500" size={18} />
 
                   <input
+                    id="register-email"
                     type="email"
+                    autoComplete="email"
                     placeholder="name@company.com"
                     className="bg-transparent w-full h-full outline-none px-3 text-sm text-white placeholder:text-gray-500"
-                    {...register("email", {
-                      required: "Email is required",
-                    })}
+                    {...register("email", emailRules)}
                   />
                 </div>
 
@@ -177,7 +195,10 @@ const Register = () => {
 
               {/* Password */}
               <div>
-                <label className="block mb-2 text-sm font-medium text-gray-300">
+                <label
+                  htmlFor="register-password"
+                  className="block mb-2 text-sm font-medium text-gray-300"
+                >
                   Password
                 </label>
 
@@ -185,7 +206,9 @@ const Register = () => {
                   <Lock className="text-gray-500" size={18} />
 
                   <input
+                    id="register-password"
                     type="password"
+                    autoComplete="new-password"
                     placeholder="••••••••"
                     className="bg-transparent w-full h-full outline-none px-3 text-sm text-white placeholder:text-gray-500"
                     {...register("password", {
@@ -229,57 +252,30 @@ const Register = () => {
                 )}
               </div>
 
-
-              {errors.terms && (
-                <p className="text-red-400 text-sm">
-                  {errors.terms.message}
+              {serverError && (
+                <p
+                  role="alert"
+                  className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300"
+                >
+                  {serverError}
                 </p>
               )}
 
               {/* Submit */}
               <button
                 type="submit"
-                className="w-full h-12 rounded-xl bg-gradient-to-r from-purple-600 to-purple-300 text-black font-semibold text-base hover:opacity-90 transition"
+                disabled={isSubmitting}
+                className="disabled:cursor-wait disabled:opacity-60 w-full h-12 rounded-xl bg-gradient-to-r from-purple-600 to-purple-300 text-black font-semibold text-base hover:opacity-90 transition"
               >
-                Create Account
+                {isSubmitting ? "Creating account..." : "Create Account"}
               </button>
-
-              {/* Divider */}
-              <div className="flex items-center gap-3 py-1">
-                <div className="h-px flex-1 bg-white/10"></div>
-
-                <p className="text-xs text-gray-500">
-                  OR CONTINUE WITH
-                </p>
-
-                <div className="h-px flex-1 bg-white/10"></div>
-              </div>
-
-              {/* Social Buttons */}
-              <div className="grid grid-cols-1 gap-3">
-                <button
-                  type="button"
-                  className="h-12 rounded-xl border border-white/10 bg-white/[0.02] hover:bg-white/[0.04] transition flex items-center justify-center gap-2"
-                >
-                  <img
-                    src="https://cdn-icons-png.flaticon.com/512/281/281764.png"
-                    alt="google"
-                    className="w-5 h-5"
-                  />
-
-                  <span className="text-base text-2xl">Google</span>
-                </button>
-              </div>
 
               {/* Login */}
               <p className="text-center text-gray-400 pt-4 text-base">
                 Already have an account?{" "}
-                <span
-                  onClick={() => navigate("/")}
-                  className="text-purple-300 font-semibold cursor-pointer"
-                >
+                <Link to="/" className="text-purple-300 font-semibold">
                   Log In
-                </span>
+                </Link>
               </p>
             </form>
           </div>
@@ -292,26 +288,9 @@ const Register = () => {
           team-sync
         </h2>
 
-        <div className="flex items-center gap-6">
-          <p className="hover:text-white cursor-pointer">
-            Privacy Policy
-          </p>
-
-          <p className="hover:text-white cursor-pointer">
-            Terms of Service
-          </p>
-
-          <p className="hover:text-white cursor-pointer">
-            Security
-          </p>
-
-          <p className="hover:text-white cursor-pointer">
-            System Status
-          </p>
-        </div>
 
         <p>
-          © 2026 team-sync. Enterprise Intelligence Platforms.
+          © {new Date().getFullYear()} team-sync. Enterprise Intelligence Platforms.
         </p>
       </footer>
     </div>

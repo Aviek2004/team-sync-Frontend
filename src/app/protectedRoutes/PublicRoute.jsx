@@ -1,14 +1,16 @@
 import React from "react";
 import { useSelector } from "react-redux";
-import { Navigate, Outlet } from "react-router";
+import { Navigate, Outlet, useLocation } from "react-router";
+import PageLoader from "../../shared/ui/PageLoader";
 
 const PublicRoute = () => {
+  let location = useLocation();
   let { employee, isLoading } = useSelector((store) => store.auth);
 
-  if (isLoading) return <h1>Loading...</h1>;
+  if (isLoading) return <PageLoader fullScreen />;
 
   if (employee) {
-    return <Navigate to="/home" />;
+    return <Navigate to={location.state?.from || "/home"} replace />;
   }
 
   return <Outlet />;

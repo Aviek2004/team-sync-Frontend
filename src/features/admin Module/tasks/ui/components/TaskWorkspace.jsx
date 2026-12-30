@@ -1,52 +1,27 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useSelector } from "react-redux";
-import { AlertCircle, CheckCircle2, Loader2, X } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import {
-  useAssignableEmployees,
   useKanbanTasks,
   useTaskAnalytics,
   useTaskList,
   useTaskMutations,
 } from "../../hooks/useTasks";
-import { getErrorMessage, getStatusLabel } from "../../utils/taskHelpers";
+import { useAssignableEmployees } from "../../../employees/hooks/useEmployees";
+import { getStatusLabel } from "../../utils/taskHelpers";
+import { getErrorMessage } from "../../../../../shared/utils/errors";
+import { useToast } from "../../../../../shared/hooks/useToast";
+import ConfirmModal from "../../../../../shared/ui/ConfirmModal";
+import ErrorState from "../../../../../shared/ui/ErrorState";
+import Pagination from "../../../../../shared/ui/Pagination";
 import TaskHeader from "./TaskHeader";
 import TaskStats from "./TaskStats";
 import TaskFilters from "./TaskFilters";
 import TaskTable from "./TaskTable";
-import TaskPagination from "./TaskPagination";
 import KanbanBoard from "./KanbanBoard";
 import CreateTaskModal from "./CreateTaskModal";
 import AssignTaskModal from "./AssignTaskModal";
 import TaskDetailsModal from "./TaskDetailsModal";
-
-const Toast = ({ toast, onClose }) => {
-  if (!toast) return null;
-  let isError = toast.type === "error";
-
-  return (
-    <div
-      role="status"
-      className={`fixed bottom-6 right-6 z-[60] flex max-w-sm items-center gap-3 rounded-xl border bg-[var(--bg-surface)] px-4 py-3 text-sm shadow-[var(--shadow-md)] ${
-        isError ? "border-[var(--danger)]/40" : "border-[var(--success)]/40"
-      }`}
-    >
-      {isError ? (
-        <AlertCircle size={18} className="shrink-0 text-[var(--danger)]" />
-      ) : (
-        <CheckCircle2 size={18} className="shrink-0 text-[var(--success)]" />
-      )}
-      <span className="text-[var(--text-primary)]">{toast.message}</span>
-      <button
-        type="button"
-        aria-label="Dismiss"
-        onClick={onClose}
-        className="text-[var(--text-muted)] hover:text-[var(--text-primary)]"
-      >
-        <X size={16} />
-      </button>
-    </div>
-  );
-};
 
 // shared by the admin Task page and the employee MyTask page —
 // the backend already scopes tasks to the logged in employee
@@ -58,7 +33,9 @@ const TaskWorkspace = () => {
   const [showCreate, setShowCreate] = useState(false);
   const [assigningTask, setAssigningTask] = useState(null);
   const [viewingTask, setViewingTask] = useState(null);
-  const [toast, setToast] = useState(null);
+  const [deletingTask, setDeletingTask] = useState(null);
+
+  let notify = useToast();
 
   let list = useTaskList();
   let analytics = useTaskAnalytics();
@@ -68,16 +45,8 @@ const TaskWorkspace = () => {
 
   let employees = employeesQuery.data?.employees || [];
 
-  useEffect(() => {
-    if (!toast) return;
-    let timer = setTimeout(() => setToast(null), 3000);
-    return () => clearTimeout(timer);
-  }, [toast]);
-
-  const notify = (type, message) => setToast({ type, message, id: Date.now() });
-
   const handleStatusChange = (task, status) => {
-    if (task.status === status) return;
+    if (task.status === status || updateStatus.isPending) return;
 
     updateStatus.mutate(
       { taskId: task._id, status },
@@ -89,12 +58,15 @@ const TaskWorkspace = () => {
     );
   };
 
-  const handleDelete = (task) => {
-    if (!window.confirm(`Delete "${task.title}"? This cannot be undone.`)) return;
+  const openDelete = (task) => {
+    setViewingTask(null);
+    setDeletingTask(task);
+  };
 
-    deleteTask.mutate(task._id, {
+  const handleDelete = () => {
+    deleteTask.mutate(deletingTask._id, {
       onSuccess: () => {
-        setViewingTask(null);
+        setDeletingTask(null);
         notify("success", "Task deleted");
       },
       onError: (error) => notify("error", getErrorMessage(error)),
@@ -128,7 +100,9 @@ const TaskWorkspace = () => {
         />
 
         {/* ANALYTICS */}
-        <TaskStats analytics={analytics.data} isPending={analytics.isPending} />
+        {!analytics.isError && (
+          <TaskStats analytics={analytics.data} isPending={analytics.isPending} />
+        )}
 
         {/* LIST VIEW */}
         {view === "list" && (
@@ -158,10 +132,7 @@ const TaskWorkspace = () => {
                 ))}
               </div>
             ) : list.isError ? (
-              <div className="flex items-center gap-3 p-6 text-sm text-[var(--danger)]">
-                <AlertCircle size={18} />
-                {getErrorMessage(list.error)}
-              </div>
+              <ErrorState error={list.error} onRetry={list.refetch} />
             ) : (
               <>
                 <TaskTable
@@ -171,10 +142,11 @@ const TaskWorkspace = () => {
                   pendingStatusId={pendingStatusId}
                   onView={setViewingTask}
                   onAssign={openAssign}
-                  onDelete={handleDelete}
+                  onDelete={openDelete}
                   onStatusChange={handleStatusChange}
                 />
-                <TaskPagination
+                <Pagination
+                  label="tasks"
                   pagination={list.data?.pagination}
                   onPageChange={list.handlePageChange}
                 />
@@ -186,9 +158,8 @@ const TaskWorkspace = () => {
         {/* BOARD VIEW */}
         {view === "board" &&
           (kanban.isError ? (
-            <div className="flex items-center gap-3 rounded-2xl border border-[var(--border-color)] bg-[var(--bg-surface)] p-6 text-sm text-[var(--danger)]">
-              <AlertCircle size={18} />
-              {getErrorMessage(kanban.error)}
+            <div className="rounded-2xl border border-[var(--border-color)] bg-[var(--bg-surface)]">
+              <ErrorState error={kanban.error} onRetry={kanban.refetch} />
             </div>
           ) : (
             <KanbanBoard
@@ -237,11 +208,21 @@ const TaskWorkspace = () => {
           onClose={() => setViewingTask(null)}
           onStatusChange={handleStatusChange}
           onAssign={openAssign}
-          onDelete={handleDelete}
+          onDelete={openDelete}
         />
       )}
 
-      <Toast key={toast?.id} toast={toast} onClose={() => setToast(null)} />
+      {deletingTask && (
+        <ConfirmModal
+          title="Delete task?"
+          message={`"${deletingTask.title}" will be deleted permanently.`}
+          confirmLabel="Delete task"
+          pendingLabel="Deleting..."
+          isPending={deleteTask.isPending}
+          onConfirm={handleDelete}
+          onClose={() => setDeletingTask(null)}
+        />
+      )}
     </div>
   );
 };

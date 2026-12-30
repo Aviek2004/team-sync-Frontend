@@ -1,10 +1,7 @@
 import { Flag } from "lucide-react";
 import { PRIORITY_STYLES, STATUS_STYLES } from "../../constants/taskConstants";
-import {
-  getInitials,
-  getPriorityLabel,
-  getStatusLabel,
-} from "../../utils/taskHelpers";
+import Avatar from "../../../../../shared/ui/Avatar";
+import { getPriorityLabel, getStatusLabel } from "../../utils/taskHelpers";
 
 export const TaskStatusBadge = ({ status }) => (
   <span
@@ -33,8 +30,6 @@ export const TaskPriorityBadge = ({ priority }) => {
 };
 
 export const AssigneeAvatar = ({ assignee, size = "md", showName = true }) => {
-  let sizes = { sm: "size-7 text-[10px]", md: "size-9 text-xs" };
-
   if (!assignee) {
     return (
       <span className="text-sm text-[var(--text-muted)]">Unassigned</span>
@@ -43,19 +38,7 @@ export const AssigneeAvatar = ({ assignee, size = "md", showName = true }) => {
 
   return (
     <div className="flex min-w-0 items-center gap-3">
-      {assignee.avatar ? (
-        <img
-          src={assignee.avatar}
-          alt=""
-          className={`${sizes[size]} shrink-0 rounded-full object-cover`}
-        />
-      ) : (
-        <div
-          className={`${sizes[size]} flex shrink-0 items-center justify-center rounded-full bg-[var(--tertiary)]/15 font-semibold text-[var(--tertiary)]`}
-        >
-          {getInitials(assignee.name)}
-        </div>
-      )}
+      <Avatar name={assignee.name} src={assignee.avatar} size={size} />
 
       {showName && (
         <div className="min-w-0">

@@ -6,16 +6,16 @@ import {
   UserPlus,
   UserRound,
 } from "lucide-react";
-import TaskModal from "./TaskModal";
+import Modal from "../../../../../shared/ui/Modal";
 import TaskStatusSelect from "./TaskStatusSelect";
 import { AssigneeAvatar, TaskPriorityBadge } from "./TaskBadges";
 import { useTaskDetails } from "../../hooks/useTasks";
 import {
   formatDate,
   getAssignee,
-  getErrorMessage,
   isOverdue,
 } from "../../utils/taskHelpers";
+import { getErrorMessage } from "../../../../../shared/utils/errors";
 
 const DetailRow = ({ icon, label, children }) => (
   <div className="flex items-start gap-3">
@@ -49,7 +49,7 @@ const TaskDetailsModal = ({
   let overdue = isOverdue(task);
 
   return (
-    <TaskModal
+    <Modal
       title="Task Details"
       subtitle={isPending ? "Loading latest details..." : undefined}
       icon={<ClipboardList size={24} />}
@@ -140,7 +140,7 @@ const TaskDetailsModal = ({
           </>
         )}
       </div>
-    </TaskModal>
+    </Modal>
   );
 };
 

@@ -5,6 +5,7 @@ import { STATUS_STYLES, TASK_STATUSES } from "../../constants/taskConstants";
 const TaskStatusSelect = ({ status, onChange, disabled }) => (
   <div className="relative inline-flex">
     <select
+      aria-label="Task status"
       value={status}
       disabled={disabled}
       onChange={(e) => onChange(e.target.value)}

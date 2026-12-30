@@ -1,18 +1,32 @@
-import { useQuery } from "@tanstack/react-query";
-import { getAllDepartmentsApi } from "../api/departmentApi";
-import { useNavigate } from "react-router";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  assignEmployeesApi,
+  createDepartmentApi,
+  getAllDepartmentsApi,
+} from "../api/departmentApi";
 
-export const useDepartment = () => {
-  let navigate = useNavigate();
-
-  let { data, isPending } = useQuery({
+export const useDepartment = (enabled = true) =>
+  useQuery({
     queryKey: ["department"],
     queryFn: getAllDepartmentsApi,
+    enabled,
   });
 
-  return {
-    data,
-    isPending,
-    navigate,
-  };
+export const useDepartmentMutations = () => {
+  let queryClient = useQueryClient();
+
+  const invalidateDepartments = () =>
+    queryClient.invalidateQueries({ queryKey: ["department"] });
+
+  let createDepartment = useMutation({
+    mutationFn: createDepartmentApi,
+    onSuccess: invalidateDepartments,
+  });
+
+  let assignEmployees = useMutation({
+    mutationFn: assignEmployeesApi,
+    onSuccess: invalidateDepartments,
+  });
+
+  return { createDepartment, assignEmployees };
 };

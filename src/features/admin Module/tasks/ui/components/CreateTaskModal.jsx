@@ -1,13 +1,13 @@
 import { useForm } from "react-hook-form";
 import { ChevronDown, Plus, RotateCcw } from "lucide-react";
-import TaskModal from "./TaskModal";
+import Modal from "../../../../../shared/ui/Modal";
 import {
   TASK_PRIORITIES,
   TASK_STATUSES,
   inputClass,
   labelClass,
 } from "../../constants/taskConstants";
-import { getErrorMessage } from "../../utils/taskHelpers";
+import { getErrorMessage } from "../../../../../shared/utils/errors";
 
 const defaultValues = {
   title: "",
@@ -21,6 +21,7 @@ const defaultValues = {
 const SelectField = ({ register, name, rules, children }) => (
   <div className="relative">
     <select
+      id={`task-${name}`}
       {...register(name, rules)}
       className={`${inputClass} appearance-none pr-10`}
     >
@@ -46,7 +47,14 @@ const CreateTaskModal = ({ employees, isLoadingEmployees, createTask, onClose, o
   let description = watch("description") || "";
 
   const onSubmit = (data) => {
-    createTask.mutate(data, {
+    if (createTask.isPending) return;
+    let task = {
+      ...data,
+      title: data.title.trim(),
+      description: data.description.trim(),
+    };
+
+    createTask.mutate(task, {
       onSuccess: (task) => {
         reset(defaultValues);
         onCreated(task);
@@ -55,7 +63,7 @@ const CreateTaskModal = ({ employees, isLoadingEmployees, createTask, onClose, o
   };
 
   return (
-    <TaskModal
+    <Modal
       title="Create Task"
       subtitle="Fill in the details and assign it to a team member."
       icon={<Plus size={24} />}
@@ -64,11 +72,12 @@ const CreateTaskModal = ({ employees, isLoadingEmployees, createTask, onClose, o
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-5 p-5 sm:p-6">
         {/* TITLE */}
         <div>
-          <label className={labelClass}>
+          <label htmlFor="task-title" className={labelClass}>
             Task Title
             <span className="ml-1 text-[var(--danger)]">*</span>
           </label>
           <input
+            id="task-title"
             type="text"
             placeholder="e.g. Prepare Q3 sales report"
             {...register("title", {
@@ -84,8 +93,9 @@ const CreateTaskModal = ({ employees, isLoadingEmployees, createTask, onClose, o
 
         {/* DESCRIPTION */}
         <div>
-          <label className={labelClass}>Description</label>
+          <label htmlFor="task-description" className={labelClass}>Description</label>
           <textarea
+            id="task-description"
             rows={4}
             maxLength={500}
             placeholder="Add more context about this task..."
@@ -99,7 +109,7 @@ const CreateTaskModal = ({ employees, isLoadingEmployees, createTask, onClose, o
 
         {/* ASSIGNEE */}
         <div>
-          <label className={labelClass}>
+          <label htmlFor="task-assignedTo" className={labelClass}>
             Assign To
             <span className="ml-1 text-[var(--danger)]">*</span>
           </label>
@@ -113,7 +123,7 @@ const CreateTaskModal = ({ employees, isLoadingEmployees, createTask, onClose, o
             </option>
             {employees.map((employee) => (
               <option key={employee._id} value={employee._id}>
-                {employee.name} — {employee.email}
+                {employee.name} ({employee.email})
               </option>
             ))}
           </SelectField>
@@ -127,7 +137,7 @@ const CreateTaskModal = ({ employees, isLoadingEmployees, createTask, onClose, o
         {/* PRIORITY / STATUS / DUE DATE */}
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
           <div>
-            <label className={labelClass}>Priority</label>
+            <label htmlFor="task-priority" className={labelClass}>Priority</label>
             <SelectField register={register} name="priority">
               {TASK_PRIORITIES.map((priority) => (
                 <option key={priority.value} value={priority.value}>
@@ -138,7 +148,7 @@ const CreateTaskModal = ({ employees, isLoadingEmployees, createTask, onClose, o
           </div>
 
           <div>
-            <label className={labelClass}>Status</label>
+            <label htmlFor="task-status" className={labelClass}>Status</label>
             <SelectField register={register} name="status">
               {TASK_STATUSES.map((status) => (
                 <option key={status.value} value={status.value}>
@@ -149,8 +159,9 @@ const CreateTaskModal = ({ employees, isLoadingEmployees, createTask, onClose, o
           </div>
 
           <div>
-            <label className={labelClass}>Due Date</label>
+            <label htmlFor="task-dueDate" className={labelClass}>Due Date</label>
             <input
+              id="task-dueDate"
               type="date"
               min={today}
               {...register("dueDate")}
@@ -189,7 +200,7 @@ const CreateTaskModal = ({ employees, isLoadingEmployees, createTask, onClose, o
           </button>
         </div>
       </form>
-    </TaskModal>
+    </Modal>
   );
 };
 

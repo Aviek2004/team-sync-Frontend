@@ -1,6 +1,17 @@
-import Attendance from "../../features/employee module/Attendance/ui/pages/Attendance";
-import MyTask from "../../features/employee module/MyTask/ui/pages/MyTask";
-import Profile from "../../features/employee module/profile/ui/pages/Profile";
+import { lazy } from "react";
+
+const Attendance = lazy(
+  () => import("../../features/employee Module/attendance/ui/pages/Attendance"),
+);
+const MyTask = lazy(
+  () => import("../../features/employee Module/MyTask/ui/pages/MyTask"),
+);
+const MyDocuments = lazy(
+  () => import("../../features/employee Module/documents/ui/pages/MyDocuments"),
+);
+const Profile = lazy(
+  () => import("../../features/employee Module/profile/ui/pages/Profile"),
+);
 
 export let employeeRoutes = [
   {
@@ -11,6 +22,11 @@ export let employeeRoutes = [
   {
     path: "/home/attendance",
     element: <Attendance />,
+  },
+
+  {
+    path: "/home/my-documents",
+    element: <MyDocuments />,
   },
 
   {

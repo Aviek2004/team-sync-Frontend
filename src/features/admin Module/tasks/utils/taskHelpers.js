@@ -13,14 +13,6 @@ export const getAssignee = (task, employees = []) => {
   return employees.find((emp) => emp._id === task.assignedTo) || null;
 };
 
-export const getInitials = (name = "") =>
-  name
-    .split(" ")
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((word) => word[0].toUpperCase())
-    .join("");
-
 export const formatDate = (date) => {
   if (!date) return "No due date";
   return new Date(date).toLocaleDateString("en-IN", {
@@ -36,9 +28,6 @@ export const isOverdue = (task) => {
   today.setHours(0, 0, 0, 0);
   return new Date(task.dueDate) < today;
 };
-
-export const getErrorMessage = (error) =>
-  error?.response?.data?.message || error?.message || "Something went wrong";
 
 // analytics returns counts as [{ count }] arrays, empty when the count is 0
 export const parseAnalytics = (analytics) => {

@@ -5,9 +5,10 @@ import {
   inputClass,
 } from "../../constants/taskConstants";
 
-const FilterSelect = ({ value, onChange, children }) => (
+const FilterSelect = ({ label, value, onChange, children }) => (
   <div className="relative">
     <select
+      aria-label={label}
       value={value}
       onChange={(e) => onChange(e.target.value)}
       className={`${inputClass} min-w-[170px] appearance-none pr-10`}
@@ -40,6 +41,7 @@ const TaskFilters = ({
         />
         <input
           type="search"
+          aria-label="Search tasks"
           placeholder="Search tasks by title..."
           value={filters.search}
           onChange={(e) => onFilterChange("search", e.target.value)}
@@ -50,6 +52,7 @@ const TaskFilters = ({
       {/* FILTERS */}
       <div className="flex flex-wrap items-center gap-3">
         <FilterSelect
+          label="Filter by status"
           value={filters.status}
           onChange={(value) => onFilterChange("status", value)}
         >
@@ -62,6 +65,7 @@ const TaskFilters = ({
         </FilterSelect>
 
         <FilterSelect
+          label="Filter by priority"
           value={filters.priority}
           onChange={(value) => onFilterChange("priority", value)}
         >
@@ -75,6 +79,7 @@ const TaskFilters = ({
 
         {isAdmin && (
           <FilterSelect
+            label="Filter by assignee"
             value={filters.assignedTo}
             onChange={(value) => onFilterChange("assignedTo", value)}
           >

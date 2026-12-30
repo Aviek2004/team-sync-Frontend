@@ -14,112 +14,20 @@ import {
   ChevronRight,
   Search,
   Download,
-  CheckCircle2,
-  AlertCircle,
-  Coffee,
   CircleDot,
 } from "lucide-react";
-
-const initialAttendance = [
-  {
-    id: 1,
-    date: "2026-12-28",
-    checkIn: "09:05 AM",
-    checkOut: "06:10 PM",
-    workingHours: "09h 05m",
-    status: "Present",
-  },
-  {
-    id: 2,
-    date: "2026-12-27",
-    checkIn: "09:35 AM",
-    checkOut: "06:15 PM",
-    workingHours: "08h 40m",
-    status: "Late",
-  },
-  {
-    id: 3,
-    date: "2026-12-26",
-    checkIn: "--",
-    checkOut: "--",
-    workingHours: "--",
-    status: "Absent",
-  },
-  {
-    id: 4,
-    date: "2026-12-25",
-    checkIn: "09:00 AM",
-    checkOut: "06:00 PM",
-    workingHours: "09h 00m",
-    status: "Present",
-  },
-  {
-    id: 5,
-    date: "2026-12-24",
-    checkIn: "09:20 AM",
-    checkOut: "06:05 PM",
-    workingHours: "08h 45m",
-    status: "Late",
-  },
-  {
-    id: 6,
-    date: "2026-12-23",
-    checkIn: "09:02 AM",
-    checkOut: "06:00 PM",
-    workingHours: "08h 58m",
-    status: "Present",
-  },
-];
-
-const formatDate = (date) => {
-  return new Date(`${date}T00:00:00`).toLocaleDateString("en-IN", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-  });
-};
-
-const getTime = () =>
-  new Date().toLocaleTimeString("en-IN", {
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: true,
-  });
-
-const getToday = () => {
-  const date = new Date();
-  return [
-    date.getFullYear(),
-    String(date.getMonth() + 1).padStart(2, "0"),
-    String(date.getDate()).padStart(2, "0"),
-  ].join("-");
-};
-
-const StatusBadge = ({ status }) => {
-  const styles = {
-    Present:
-      "text-green-500 bg-green-500/10 border-green-500/20",
-    Absent:
-      "text-red-500 bg-red-500/10 border-red-500/20",
-    Late:
-      "text-yellow-500 bg-yellow-500/10 border-yellow-500/20",
-    Leave:
-      "text-blue-500 bg-blue-500/10 border-blue-500/20",
-    Holiday:
-      "text-purple-500 bg-purple-500/10 border-purple-500/20",
-  };
-
-  return (
-    <span
-      className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-xs font-semibold ${
-        styles[status] || ""
-      }`}
-    >
-      <span className="w-1.5 h-1.5 rounded-full bg-current" />
-      {status}
-    </span>
-  );
-};
+import { useAttendance, useAttendanceMutations } from "../../hooks/useAttendance";
+import {
+  formatClock,
+  formatDay,
+  formatWorked,
+  getAttendanceStats,
+} from "../../utils/attendanceTime";
+import AttendanceStatus from "../components/AttendanceStatus";
+import ErrorState from "../../../../../shared/ui/ErrorState";
+import PageLoader from "../../../../../shared/ui/PageLoader";
+import { useToast } from "../../../../../shared/hooks/useToast";
+import { getErrorMessage } from "../../../../../shared/utils/errors";
 
 const StatCard = ({ title, value, subtitle, icon: Icon, color }) => {
   return (
@@ -146,130 +54,58 @@ const StatCard = ({ title, value, subtitle, icon: Icon, color }) => {
 };
 
 export default function Attendance() {
-  const [attendance, setAttendance] = useState(initialAttendance);
-  const [selectedMonth, setSelectedMonth] = useState(
-    getToday().slice(0, 7)
-  );
+  let notify = useToast();
+  const [month, setMonth] = useState(null);
   const [search, setSearch] = useState("");
-  const [todayAttendance, setTodayAttendance] = useState({
-    checkIn: null,
-    checkOut: null,
-  });
 
-  const today = getToday();
+  let current = useAttendance();
+  let history = useAttendance(month);
+  let { checkIn, checkOut } = useAttendanceMutations();
+  let isSaving = checkIn.isPending || checkOut.isPending;
 
-  const todayRecord = attendance.find(
-    (item) => item.date === today
-  );
+  let records = history.data?.records;
+  let stats = useMemo(() => getAttendanceStats(records || []), [records]);
 
-  const isCheckedIn = Boolean(
-    todayAttendance.checkIn || todayRecord?.checkIn !== undefined &&
-    todayRecord?.checkIn !== "--"
-  );
-
-  const isCheckedOut = Boolean(
-    todayAttendance.checkOut || todayRecord?.checkOut !== undefined &&
-    todayRecord?.checkOut !== "--"
-  );
-
-  const checkInTime =
-    todayAttendance.checkIn || todayRecord?.checkIn || null;
-
-  const checkOutTime =
-    todayAttendance.checkOut || todayRecord?.checkOut || null;
-
-  const filteredAttendance = useMemo(() => {
-    return attendance
-      .filter((item) => item.date.startsWith(selectedMonth))
-      .filter((item) => {
-        const query = search.toLowerCase();
-
-        return (
-          item.status.toLowerCase().includes(query) ||
-          formatDate(item.date).toLowerCase().includes(query)
-        );
-      })
-      .sort((a, b) => b.date.localeCompare(a.date));
-  }, [attendance, selectedMonth, search]);
-
-  const stats = useMemo(() => {
-    const records = attendance.filter(
-      (item) => item.date.startsWith(selectedMonth)
+  let filteredAttendance = useMemo(() => {
+    let query = search.trim().toLowerCase();
+    return (records || []).filter((item) =>
+      `${item.status} ${formatDay(item.date)}`.toLowerCase().includes(query),
     );
+  }, [records, search]);
 
-    const present = records.filter(
-      (item) => ["Present", "Late"].includes(item.status)
-    ).length;
-
-    const absent = records.filter(
-      (item) => item.status === "Absent"
-    ).length;
-
-    const late = records.filter(
-      (item) => item.status === "Late"
-    ).length;
-
-    const total = records.length;
-
-    return {
-      present,
-      absent,
-      late,
-      rate: total ? Math.round((present / total) * 100) : 0,
-    };
-  }, [attendance, selectedMonth]);
-
-  const handleCheckIn = () => {
-    if (isCheckedIn) return;
-
-    const time = getTime();
-
-    setTodayAttendance({
-      checkIn: time,
-      checkOut: null,
+  // the server decides the time, so the clock on this device can't change it
+  const record = (mutation, message) => {
+    if (isSaving) return;
+    mutation.mutate(undefined, {
+      onSuccess: () => notify("success", message),
+      onError: (error) => notify("error", getErrorMessage(error)),
     });
-
-    setAttendance((prev) => [
-      {
-        id: Date.now(),
-        date: today,
-        checkIn: time,
-        checkOut: "--",
-        workingHours: "In progress",
-        status: "Present",
-      },
-      ...prev.filter((item) => item.date !== today),
-    ]);
   };
 
-  const handleCheckOut = () => {
-    if (!isCheckedIn || isCheckedOut) return;
+  if (current.isPending) return <PageLoader />;
 
-    const time = getTime();
-
-    setTodayAttendance((prev) => ({
-      ...prev,
-      checkOut: time,
-    }));
-
-    setAttendance((prev) =>
-      prev.map((item) =>
-        item.date === today
-          ? {
-              ...item,
-              checkOut: time,
-              workingHours: "Completed",
-            }
-          : item
-      )
+  if (!current.data) {
+    return (
+      <div className="mx-auto max-w-5xl space-y-6 p-4 sm:p-6 lg:p-8">
+        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">My Attendance</h1>
+        <ErrorState error={current.error} onRetry={current.refetch} />
+      </div>
     );
-  };
+  }
+
+  let { today, timeZone } = current.data;
+  let todayRecord = current.data.records.find((item) => item.date === today);
+  let checkInTime = formatClock(todayRecord?.checkIn, timeZone);
+  let checkOutTime = formatClock(todayRecord?.checkOut, timeZone);
+  let isCheckedIn = Boolean(checkInTime);
+  let isCheckedOut = Boolean(checkOutTime);
+  let selectedMonth = month || today.slice(0, 7);
 
   const changeMonth = (direction) => {
     const [year, month] = selectedMonth.split("-").map(Number);
     const date = new Date(year, month - 1 + direction, 1);
 
-    setSelectedMonth(
+    setMonth(
       `${date.getFullYear()}-${String(
         date.getMonth() + 1
       ).padStart(2, "0")}`
@@ -284,7 +120,7 @@ export default function Attendance() {
   });
 
   return (
-    <div className="min-h-screen w-full  text-[var(--text-primary)] p-4 sm:p-6 lg:p-8">
+    <div className="min-h-full w-full text-[var(--text-primary)] p-4 sm:p-6 lg:p-8">
 
       {/* PAGE HEADER */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
@@ -307,7 +143,7 @@ export default function Attendance() {
 
         <div className="flex items-center gap-2 text-sm text-[var(--text-secondary)] border border-[var(--border-color)] px-4 py-3 rounded-xl">
           <CalendarDays size={17} className="text-[var(--tertiary)]" />
-          {formatDate(today)}
+          {formatDay(today)}
         </div>
       </div>
 
@@ -340,8 +176,8 @@ export default function Attendance() {
 
         <StatCard
           title="Attendance Rate"
-          value={`${stats.rate}%`}
-          subtitle="Based on available records"
+          value={stats.rate}
+          subtitle="Without leave and holidays"
           icon={TrendingUp}
           color="bg-purple-500/10 text-purple-500"
         />
@@ -363,15 +199,13 @@ export default function Attendance() {
               </p>
             </div>
 
-            {isCheckedOut ? (
-              <StatusBadge status="Present" />
-            ) : isCheckedIn ? (
+            {isCheckedIn && !isCheckedOut ? (
               <span className="flex items-center gap-2 text-xs font-semibold text-green-500">
                 <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
                 Currently Working
               </span>
             ) : (
-              <StatusBadge status="Absent" />
+              <AttendanceStatus status={todayRecord?.status} />
             )}
           </div>
 
@@ -412,8 +246,9 @@ export default function Attendance() {
           <div className="flex flex-col sm:flex-row gap-3">
 
             <button
-              onClick={handleCheckIn}
-              disabled={isCheckedIn}
+              type="button"
+              onClick={() => record(checkIn, "Checked in")}
+              disabled={isCheckedIn || isSaving}
               className="flex-1 flex items-center justify-center gap-2 py-3 px-5 rounded-xl font-semibold text-sm bg-[var(--tertiary)] text-[#16121f] hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
             >
               <LogIn size={18} />
@@ -421,8 +256,9 @@ export default function Attendance() {
             </button>
 
             <button
-              onClick={handleCheckOut}
-              disabled={!isCheckedIn || isCheckedOut}
+              type="button"
+              onClick={() => record(checkOut, "Checked out")}
+              disabled={!isCheckedIn || isCheckedOut || isSaving}
               className="flex-1 flex items-center justify-center gap-2 py-3 px-5 rounded-xl font-semibold text-sm border border-[var(--border-color)] bg-[var(--bg-main)] hover:bg-[var(--hover-bg)] disabled:opacity-40 disabled:cursor-not-allowed transition-all"
             >
               <LogOut size={18} />
@@ -457,9 +293,11 @@ export default function Attendance() {
             </h3>
 
             <p className="text-xs text-[var(--text-muted)] mt-2">
-              {isCheckedIn
-                ? "Your attendance session is active."
-                : "Waiting for your check-in."}
+              {isCheckedOut
+                ? `You worked ${formatWorked(todayRecord.checkIn, todayRecord.checkOut)} today.`
+                : isCheckedIn
+                  ? "Your attendance session is active."
+                  : "Waiting for your check-in."}
             </p>
 
           </div>
@@ -470,7 +308,7 @@ export default function Attendance() {
               <span className="text-[var(--text-secondary)]">
                 Attendance Date
               </span>
-              <span className="font-medium">{formatDate(today)}</span>
+              <span className="font-medium">{formatDay(today)}</span>
             </div>
 
             <div className="flex items-center justify-between text-sm">
@@ -533,7 +371,8 @@ export default function Attendance() {
               />
 
               <input
-                type="text"
+                type="search"
+                aria-label="Search attendance"
                 placeholder="Search date or status..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
@@ -586,14 +425,20 @@ export default function Attendance() {
 
             <tbody className="divide-y divide-[var(--border-color)]">
 
-              {filteredAttendance.length > 0 ? (
+              {history.isError ? (
+                <tr>
+                  <td colSpan="5">
+                    <ErrorState error={history.error} onRetry={history.refetch} />
+                  </td>
+                </tr>
+              ) : filteredAttendance.length > 0 ? (
                 filteredAttendance.map((item) => (
                   <tr
-                    key={item.id}
+                    key={item.date}
                     className="hover:bg-[var(--hover-bg)] transition-colors"
                   >
                     <td className="px-6 py-4 text-sm font-medium">
-                      {formatDate(item.date)}
+                      {formatDay(item.date)}
                       {item.date === today && (
                         <span className="ml-2 text-[10px] text-[var(--tertiary)]">
                           TODAY
@@ -602,19 +447,19 @@ export default function Attendance() {
                     </td>
 
                     <td className="px-6 py-4 text-sm text-[var(--text-secondary)]">
-                      {item.checkIn}
+                      {formatClock(item.checkIn, timeZone) || "--"}
                     </td>
 
                     <td className="px-6 py-4 text-sm text-[var(--text-secondary)]">
-                      {item.checkOut}
+                      {formatClock(item.checkOut, timeZone) || "--"}
                     </td>
 
                     <td className="px-6 py-4 text-sm">
-                      {item.workingHours}
+                      {formatWorked(item.checkIn, item.checkOut) || "--"}
                     </td>
 
                     <td className="px-6 py-4">
-                      <StatusBadge status={item.status} />
+                      <AttendanceStatus status={item.status} />
                     </td>
                   </tr>
                 ))

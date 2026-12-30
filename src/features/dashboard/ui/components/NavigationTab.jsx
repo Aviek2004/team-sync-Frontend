@@ -1,21 +1,23 @@
-import { ChartArea } from "lucide-react";
 import React from "react";
-import { NavLink } from "react-router";
+import { NavLink, useLocation } from "react-router";
 
-const NavigationTab = ({ path, title, Icon }) => {
+const NavigationTab = ({ path, relatedPaths = [], title, icon }) => {
+  let { pathname } = useLocation();
+  let isRelated = relatedPaths.includes(pathname);
+
   return (
     <NavLink
       className={({ isActive }) =>
-        `flex gap-3 pl-4 py-2 ${
-          isActive
-            ? "border-r-4 border-[var(--bg-primary)] bg-[var(--secondary)]"
-            : ""
+        `flex items-center gap-3 border-r-4 py-3 pl-5 pr-4 text-sm font-medium transition [&>svg]:size-5 ${
+          isActive || isRelated
+            ? "border-[var(--accent)] bg-[var(--hover-bg)] text-[var(--text-primary)]"
+            : "border-transparent text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
         }`
       }
       to={path}
-      end="/"
+      end
     >
-      <ChartArea size={23} />
+      {icon}
       {title}
     </NavLink>
   );

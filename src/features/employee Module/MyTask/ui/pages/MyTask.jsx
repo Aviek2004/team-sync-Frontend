@@ -1,5 +1,5 @@
 import React from "react";
-import TaskWorkspace from "../../../../admin module/tasks/ui/components/TaskWorkspace";
+import TaskWorkspace from "../../../../admin Module/tasks/ui/components/TaskWorkspace";
 
 const MyTask = () => {
   return <TaskWorkspace />;

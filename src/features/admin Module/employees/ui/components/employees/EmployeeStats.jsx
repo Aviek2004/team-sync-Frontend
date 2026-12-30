@@ -1,33 +1,34 @@
-import { Users, BriefcaseBusiness, Activity, UserPlus } from "lucide-react";
+import { ShieldCheck, UserCheck, Users, UserX } from "lucide-react";
 import StatCard from "../StatCard";
+import { useEmployeeCounts } from "../../../hooks/useEmployees";
 
-const EmployeeStats = ({ employees }) => {
-  const activeEmployees = employees.filter((emp) => emp.status === "active");
+const EmployeeStats = () => {
+  let { data } = useEmployeeCounts();
 
   return (
-    <div className="grid grid-cols-4 gap-6 mt-8">
+    <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
+      <StatCard title="Total Employees" value={data.total} icon={<Users size={22} />} />
+
       <StatCard
-        title="Total Employees"
-        value={employees.length}
-        icon={<Users />}
-        badge="+2.4%"
+        title="Active"
+        value={data.active}
+        icon={<UserCheck size={22} />}
+        color="text-[var(--success)] bg-[var(--success)]/10"
       />
 
       <StatCard
-        title="Active Now"
-        value={activeEmployees.length}
-        icon={<Activity />}
-        badge="82%"
+        title="Inactive"
+        value={data.inactive}
+        icon={<UserX size={22} />}
+        color="text-[var(--danger)] bg-[var(--danger)]/10"
       />
 
       <StatCard
-        title="Departments"
-        value="12"
-        icon={<BriefcaseBusiness />}
-        badge="Updated"
+        title="Administrators"
+        value={data.admins}
+        icon={<ShieldCheck size={22} />}
+        color="text-[var(--tertiary)] bg-[var(--tertiary)]/10"
       />
-
-      <StatCard title="New Hires" value="42" icon={<UserPlus />} badge="+12" />
     </div>
   );
 };

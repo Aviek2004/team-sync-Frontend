@@ -10,7 +10,7 @@ import {
   getTaskByIdApi,
   updateTaskStatusApi,
 } from "../api/taskApi";
-import { getAllEmployees } from "../../employees/api/employeeApis";
+import { useDebouncedValue } from "../../../../shared/hooks/useDebouncedValue";
 import { TASK_LIST_LIMIT, TASK_STATUSES } from "../constants/taskConstants";
 
 const KANBAN_KEY = ["tasks", "kanban"];
@@ -23,26 +23,26 @@ export const useTaskList = () => {
     priority: "",
     assignedTo: "",
   });
-  const [debouncedSearch, setDebouncedSearch] = useState("");
-
   // wait for the user to stop typing before hitting the api
-  useEffect(() => {
-    let timer = setTimeout(() => setDebouncedSearch(filters.search), 400);
-    return () => clearTimeout(timer);
-  }, [filters.search]);
-
+  let debouncedSearch = useDebouncedValue(filters.search);
   let queryFilters = { ...filters, search: debouncedSearch };
 
-  let { data, isPending, isFetching, isError, error } = useQuery({
+  let { data, isPending, isFetching, isError, error, refetch } = useQuery({
     queryKey: ["tasks", "list", page, queryFilters],
     queryFn: () =>
       getAllTasksApi({ page, limit: TASK_LIST_LIMIT, ...queryFilters }),
     placeholderData: (prev) => prev,
   });
 
+  // deleting the last task on the last page leaves that page empty
+  let totalPages = data?.pagination?.totalPages;
+  useEffect(() => {
+    if (totalPages && page > totalPages) setPage(totalPages);
+  }, [page, totalPages]);
+
   const handlePageChange = (newPage) => {
     if (newPage < 1) return;
-    if (newPage > data?.pagination?.totalPages) return;
+    if (newPage > totalPages) return;
     setPage(newPage);
   };
 
@@ -62,6 +62,7 @@ export const useTaskList = () => {
     isFetching,
     isError,
     error,
+    refetch,
     filters,
     handleFilterChange,
     handlePageChange,
@@ -89,20 +90,13 @@ export const useTaskDetails = (taskId) =>
     enabled: Boolean(taskId),
   });
 
-// employees to pick from when creating / assigning a task (admin only)
-export const useAssignableEmployees = (enabled = true) =>
-  useQuery({
-    queryKey: ["employees", "assignable"],
-    queryFn: () => getAllEmployees({ page: 1, limit: 100, status: "active" }),
-    enabled,
-    staleTime: 100000,
-  });
-
 export const useTaskMutations = () => {
   let queryClient = useQueryClient();
 
-  const invalidateTasks = () =>
+  const invalidateTasks = () => {
     queryClient.invalidateQueries({ queryKey: ["tasks"] });
+    queryClient.invalidateQueries({ queryKey: ["dashboard"] });
+  };
 
   let createTask = useMutation({
     mutationFn: createTaskApi,
